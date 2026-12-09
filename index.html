@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LOTUS LEARNING POND – A Mathematical Adventure</title>
+<style>
+/* ===== PALET & DASAR (ubah warna di sini) ===== */
+:root{--sage:#A8C5A0;--pg:#C7DFC2;--pink:#F3B9C8;--cream:#FFF8EB;--pond:#B9D9D5;--dark:#456B55;--ink:#2f4a3b;--sh:0 8px 24px rgba(69,107,85,.16);--r:22px}
+*{box-sizing:border-box;margin:0}
+body{font-family:'Nunito','Quicksand','Poppins','Segoe UI',system-ui,sans-serif;color:var(--ink);background:linear-gradient(180deg,#FFF8EB 0%,#dcebe0 45%,var(--pond) 100%) fixed;min-height:100vh;overflow-x:hidden;line-height:1.55}
+button{font:inherit}
+/* ===== LATAR BELAKANG ANIMASI ===== */
+#bg{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+.drop{position:absolute;top:-30px;width:2px;height:16px;background:linear-gradient(transparent,rgba(69,107,85,.35));animation:fall linear infinite}
+@keyframes fall{to{transform:translateY(110vh)}}
+.rip{position:absolute;width:70px;height:18px;border:2px solid rgba(255,255,255,.8);border-radius:50%;animation:rip 4s ease-out infinite;opacity:0}
+@keyframes rip{0%{transform:scale(.2);opacity:.9}100%{transform:scale(2.4);opacity:0}}
+.bub{position:absolute;bottom:-24px;border-radius:50%;background:rgba(255,255,255,.45);border:1px solid #fff;animation:up linear infinite}
+@keyframes up{to{transform:translateY(-110vh)}}
+.fly{position:absolute;font-size:24px;animation:fly 26s linear infinite}
+@keyframes fly{0%{transform:translate(-10vw,60vh)}25%{transform:translate(30vw,35vh) rotate(8deg)}50%{transform:translate(60vw,55vh)}75%{transform:translate(85vw,25vh) rotate(-8deg)}100%{transform:translate(110vw,45vh)}}
+.sp{position:absolute;animation:tw 3s ease-in-out infinite}
+@keyframes tw{0%,100%{opacity:.1;transform:scale(.6)}50%{opacity:1;transform:scale(1.1)}}
+/* ===== LAYOUT ===== */
+.wrap{position:relative;z-index:1;max-width:1000px;margin:0 auto;padding:16px 16px 96px}
+#top{position:sticky;top:0;z-index:20;display:none;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;padding:10px 16px;background:rgba(255,248,235,.92);backdrop-filter:blur(8px);box-shadow:0 3px 14px rgba(69,107,85,.12)}
+#top .l,#top .r{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.chip{background:var(--pg);border-radius:999px;padding:6px 14px;font-weight:800;font-size:.9rem;color:var(--dark)}
+#hp{width:100%;height:6px;background:#fff;border-radius:9px;overflow:hidden}
+#hp i,.pb i{display:block;height:100%;background:linear-gradient(90deg,var(--sage),var(--pink));border-radius:9px;transition:width .6s}
+.page{display:none}.page.active{display:block;animation:pg .5s ease}
+@keyframes pg{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+.card{background:rgba(255,255,255,.85);backdrop-filter:blur(6px);border:2px solid #fff;border-radius:var(--r);box-shadow:var(--sh);padding:22px;margin-bottom:18px}
+h1,h2,h3{color:var(--dark);line-height:1.2}
+h2{font-size:clamp(1.5rem,4vw,2.1rem);margin-bottom:6px}
+h3{font-size:1.1rem;margin:14px 0 8px}
+.sub{opacity:.8;margin-bottom:14px}
+/* ===== TOMBOL ===== */
+.btn{border:0;border-radius:999px;padding:12px 26px;font-weight:800;cursor:pointer;background:var(--dark);color:#fff;box-shadow:0 5px 0 #2f4a3b;transition:.2s;display:inline-flex;gap:8px;align-items:center;justify-content:center}
+.btn:hover{transform:translateY(-3px);filter:brightness(1.08)}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 #2f4a3b}
+.btn.pink{background:var(--pink);color:#6b2a3d;box-shadow:0 5px 0 #d58fa3}
+.btn.ghost{background:#fff;color:var(--dark);box-shadow:0 4px 0 var(--sage)}
+.btn.sm{padding:7px 16px;font-size:.9rem;box-shadow:0 3px 0 var(--sage)}
+.btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
+.row{display:flex;gap:12px;flex-wrap:wrap;justify-content:space-between;align-items:center;margin-top:12px}
+/* ===== LILO ===== */
+.lilo{width:84px;height:70px;flex:none;overflow:visible}
+.say{display:flex;gap:12px;align-items:center;margin-bottom:16px}
+.bubble{background:#fff;border-radius:20px 20px 20px 4px;padding:12px 16px;box-shadow:var(--sh);font-weight:700}
+.bob{animation:bob 3.2s ease-in-out infinite;transform-box:fill-box}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+.sway{animation:sway 5s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 100%}
+@keyframes sway{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(4deg)}}
+.jump{animation:jump .7s}
+@keyframes jump{0%,100%{transform:translateY(0)}40%{transform:translateY(-36px) rotate(-6deg)}70%{transform:translateY(0) scaleY(.88)}}
+/* ===== WELCOME ===== */
+#p-welcome{text-align:center;padding-top:20px}
+#p-welcome h1{font-size:clamp(2.2rem,8vw,4.4rem);letter-spacing:2px;text-shadow:3px 3px 0 var(--pink)}
+.tag{font-size:clamp(1rem,2.6vw,1.35rem);font-weight:700;margin:6px 0}
+.scene{width:min(560px,100%);height:auto}
+.nameCard{max-width:460px;margin:10px auto;display:none}
+.nameCard.show{display:block;animation:pg .5s}
+input[type=text]{width:100%;font:inherit;font-weight:700;padding:14px 18px;border-radius:999px;border:3px solid var(--sage);background:var(--cream);margin:10px 0;outline:0;text-align:center}
+input[type=text]:focus{border-color:var(--pink)}
+/* ===== MENU ===== */
+.menu{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}
+.mc{border:0;text-align:left;cursor:pointer;background:rgba(255,255,255,.9);border-radius:var(--r);padding:20px;box-shadow:var(--sh);transition:.25s;color:var(--ink)}
+.mc:hover{transform:translateY(-6px) rotate(-1deg);box-shadow:0 14px 28px rgba(69,107,85,.25)}
+.mc .ic{font-size:2.4rem;width:64px;height:64px;display:grid;place-items:center;border-radius:50%;background:var(--pg);margin-bottom:8px}
+.mc:nth-child(2) .ic{background:var(--pink)}.mc:nth-child(3) .ic{background:var(--pond)}.mc:nth-child(4) .ic{background:var(--cream)}
+.mc b{display:block;font-size:1.15rem;color:var(--dark)}
+.mc small{display:block;margin-top:6px;font-weight:800;color:#c0627c}
+.pb{height:16px;background:#fff;border-radius:9px;overflow:hidden;box-shadow:inset 0 2px 5px rgba(0,0,0,.08)}
+/* ===== TUJUAN ===== */
+.goals{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.goal{background:#fff;border-radius:var(--r);padding:18px;box-shadow:var(--sh);display:flex;gap:14px;align-items:flex-start;transition:.25s}
+.goal:hover{transform:translateY(-4px)}
+.goal i{font-style:normal;flex:none;width:40px;height:40px;border-radius:50%;background:var(--pink);display:grid;place-items:center;font-weight:900;color:#6b2a3d}
+/* ===== MATERI ===== */
+.steps{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-bottom:14px}
+.steps button{width:44px;height:44px;border-radius:50%;border:3px solid var(--sage);background:#fff;font-weight:900;color:var(--dark);cursor:pointer;transition:.2s}
+.steps button.v{background:var(--pg)}.steps button.on{background:var(--dark);color:#fff;border-color:var(--dark);transform:scale(1.15)}
+.mh{display:flex;gap:12px;align-items:center}.mh .ic{font-size:2.2rem}
+.formula{background:var(--cream);border:2px dashed var(--pink);border-radius:16px;padding:14px;margin:8px 0}
+.formula p{font-family:'Cambria Math','Times New Roman',serif;font-size:1.3rem;text-align:center;margin:6px 0;overflow-x:auto}
+.keys{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px;margin-top:8px}
+.keys span{background:var(--pg);border-radius:12px;padding:6px 12px;font-family:'Cambria Math','Times New Roman',serif}
+.frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 .15em;font-size:.92em;line-height:1.2}
+.frac>span:first-child{border-bottom:1.5px solid currentColor;padding:0 .25em}.frac>span:last-child{padding:0 .25em}
+.math{font-family:'Cambria Math','Times New Roman',serif}
+.chips{display:flex;flex-wrap:wrap;align-items:center;gap:4px;justify-content:center;margin:8px 0}
+.chips b{background:#fff;border:3px solid var(--sage);border-radius:50%;min-width:46px;height:46px;display:grid;place-items:center;padding:0 6px}
+.chips em{font-style:normal;font-size:.8rem;font-weight:800;color:#c0627c}
+.cap{text-align:center;margin-top:4px}
+.bars i{display:block;height:24px;background:var(--sage);border-radius:0 12px 12px 0;margin:5px 0;font-style:normal;font-weight:800;color:#fff;padding-left:8px;min-width:30px}
+.seat{display:flex;gap:3px;justify-content:center;margin:3px 0}.seat s{width:14px;height:14px;border-radius:4px 4px 2px 2px;background:var(--pink)}
+.ex{background:#fff;border-radius:16px;padding:14px;margin:10px 0;box-shadow:var(--sh)}
+details{margin-top:8px;background:var(--cream);border-radius:12px;padding:8px 14px}
+summary{cursor:pointer;font-weight:800;color:var(--dark)}
+details p{margin:6px 0;font-family:'Cambria Math','Times New Roman',serif;font-size:1.08rem}
+/* ===== KUIS ===== */
+.qh{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;font-weight:800;margin-bottom:8px}
+.lv{background:var(--pink);color:#6b2a3d;border-radius:999px;padding:2px 12px;font-size:.85rem}
+.qq{font-size:1.2rem;font-weight:800;margin:14px 0}
+.opts{display:grid;gap:10px}
+.opt{display:flex;gap:12px;align-items:center;text-align:left;background:#fff;border:3px solid var(--pg);border-radius:16px;padding:10px 14px;cursor:pointer;transition:.2s;color:var(--ink);font-weight:700}
+.opt:hover:not(:disabled){border-color:var(--sage);transform:translateX(5px)}
+.opt:disabled{cursor:default}
+.opt .L{flex:none;width:34px;height:34px;border-radius:50%;background:var(--pg);display:grid;place-items:center;font-weight:900;color:var(--dark)}
+.opt.ok{background:#d9f2d3;border-color:#6fae6a}.opt.no{background:#fde0e6;border-color:#e58aa0}
+#fb{margin-top:14px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin:14px 0}
+.stat{background:#fff;border-radius:16px;padding:14px;text-align:center;box-shadow:var(--sh)}.stat b{display:block;font-size:1.7rem;color:var(--dark)}
+.big{font-size:clamp(1.6rem,5vw,2.4rem);font-weight:900;color:var(--dark);text-align:center}
+.cf{position:fixed;top:-14px;width:9px;height:14px;border-radius:2px;z-index:99;pointer-events:none;animation:cf linear forwards}
+@keyframes cf{to{transform:translateY(108vh) rotate(720deg)}}
+.rw{position:fixed;left:50%;top:55%;width:70px;height:56px;z-index:98;pointer-events:none;animation:rw 1.6s ease-out forwards}
+@keyframes rw{0%{transform:translate(-50%,0) scale(.3);opacity:0}25%{opacity:1;transform:translate(-50%,-30px) scale(1.2)}100%{transform:translate(-50%,-150px) scale(1);opacity:0}}
+/* ===== REFLEKSI ===== */
+.rq{background:#fff;border-radius:16px;padding:16px;margin:12px 0;box-shadow:var(--sh)}
+.rq>b{display:block;margin-bottom:8px;color:var(--dark)}
+.sc,.rd{display:flex;flex-wrap:wrap;gap:8px}
+.sc label,.rd label{cursor:pointer}
+.sc input,.rd input{position:absolute;opacity:0}
+.sc span,.rd span{display:inline-block;border:3px solid var(--pg);border-radius:999px;padding:6px 16px;font-weight:800;transition:.2s}
+.sc input:checked+span,.rd input:checked+span{background:var(--dark);border-color:var(--dark);color:#fff}
+.sc input:focus-visible+span,.rd input:focus-visible+span{outline:3px solid var(--pink)}
+.lh{display:flex;justify-content:space-between;font-size:.8rem;opacity:.7;margin-top:4px}
+textarea{width:100%;min-height:70px;font:inherit;border:3px solid var(--pg);border-radius:14px;padding:10px;margin-top:8px;background:var(--cream);resize:vertical}
+/* ===== AUDIO DOCK & TOAST ===== */
+.dock{position:fixed;left:10px;bottom:10px;z-index:50;display:flex;gap:6px;align-items:center;background:rgba(255,248,235,.95);border-radius:999px;padding:6px 10px;box-shadow:var(--sh);font-weight:800;font-size:.85rem}
+.dock button{border:0;background:var(--pg);border-radius:50%;width:34px;height:34px;cursor:pointer;font-size:1rem}
+.dock button:hover{background:var(--pink)}
+.dock input{width:80px;accent-color:var(--dark)}
+#toast{position:fixed;top:14px;left:50%;transform:translate(-50%,-120px);background:var(--dark);color:#fff;padding:12px 22px;border-radius:999px;font-weight:800;z-index:100;transition:.4s;box-shadow:var(--sh);max-width:92vw;text-align:center}
+#toast.show{transform:translate(-50%,56px)}
+#printArea{display:none}
+@media(max-width:600px){.card{padding:16px}.lilo{width:64px;height:54px}.dock input{width:60px}#top .chip{font-size:.8rem}}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01s!important;animation-iteration-count:1!important}}
+@media print{body>*:not(#printArea){display:none!important}#printArea{display:block;padding:20px;color:#000;font-family:sans-serif}}
+</style>
+</head>
+<body>
+
+<!-- ===== ILUSTRASI SVG (dipakai ulang dengan <use>) ===== -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+ <defs>
+  <!-- Lilo si katak -->
+  <symbol id="lilo" viewBox="0 0 120 100">
+   <ellipse cx="26" cy="90" rx="17" ry="8" fill="#A8C5A0" stroke="#456B55" stroke-width="3"/>
+   <ellipse cx="94" cy="90" rx="17" ry="8" fill="#A8C5A0" stroke="#456B55" stroke-width="3"/>
+   <ellipse cx="60" cy="64" rx="42" ry="30" fill="#A8C5A0" stroke="#456B55" stroke-width="3"/>
+   <ellipse cx="60" cy="74" rx="25" ry="16" fill="#C7DFC2"/>
+   <circle cx="38" cy="34" r="15" fill="#A8C5A0" stroke="#456B55" stroke-width="3"/>
+   <circle cx="82" cy="34" r="15" fill="#A8C5A0" stroke="#456B55" stroke-width="3"/>
+   <circle cx="38" cy="34" r="10" fill="#fff"/><circle cx="82" cy="34" r="10" fill="#fff"/>
+   <circle cx="40" cy="35" r="6" fill="#2f3e35"/><circle cx="80" cy="35" r="6" fill="#2f3e35"/>
+   <circle cx="42" cy="32" r="2.2" fill="#fff"/><circle cx="82" cy="32" r="2.2" fill="#fff"/>
+   <ellipse cx="29" cy="62" rx="8" ry="5" fill="#F3B9C8" opacity=".9"/><ellipse cx="91" cy="62" rx="8" ry="5" fill="#F3B9C8" opacity=".9"/>
+   <path d="M49 58 Q60 70 71 58" fill="none" stroke="#456B55" stroke-width="3" stroke-linecap="round"/>
+   <circle cx="55" cy="50" r="1.6" fill="#456B55"/><circle cx="65" cy="50" r="1.6" fill="#456B55"/>
+  </symbol>
+  <!-- Bunga lotus -->
+  <symbol id="lotus" viewBox="0 0 100 80">
+   <g stroke="#e58aa6" stroke-width="1.5">
+    <ellipse cx="50" cy="40" rx="11" ry="28" transform="rotate(-64 50 66)" fill="#F3B9C8"/>
+    <ellipse cx="50" cy="40" rx="11" ry="28" transform="rotate(64 50 66)" fill="#F3B9C8"/>
+    <ellipse cx="50" cy="40" rx="11" ry="28" transform="rotate(-34 50 66)" fill="#f7cdd8"/>
+    <ellipse cx="50" cy="40" rx="11" ry="28" transform="rotate(34 50 66)" fill="#f7cdd8"/>
+    <ellipse cx="50" cy="38" rx="11" ry="29" fill="#fff"/>
+   </g>
+   <circle cx="50" cy="58" r="4" fill="#f4d675"/>
+  </symbol>
+ </defs>
+</svg>
+
+<div id="bg"></div>
+<div id="toast" role="status"></div>
+
+<!-- ===== HEADER NAVIGASI ===== -->
+<header id="top">
+ <div class="l">
+  <button class="btn sm ghost" onclick="go('menu')">🏠 Menu Utama</button>
+  <span class="chip" id="pgTitle">Menu</span>
+ </div>
+ <div class="r">
+  <span class="chip">🐸 <span class="nm"></span></span>
+  <button class="btn sm ghost" onclick="resetAll()" title="Reset permainan">↺ Reset</button>
+ </div>
+ <div id="hp" title="Progres belajar"><i style="width:0%"></i></div>
+</header>
+
+<main class="wrap">
+
+<!-- ===== 1. WELCOME ===== -->
+<section class="page active" id="p-welcome">
+ <h1>LOTUS LEARNING POND</h1>
+ <p class="tag">Let's Explore the World of Sequences and Series!</p>
+ <svg class="scene" viewBox="0 0 420 250" aria-label="Kolam lotus dengan katak Lilo">
+  <ellipse cx="210" cy="190" rx="200" ry="52" fill="#B9D9D5"/>
+  <ellipse cx="210" cy="190" rx="200" ry="52" fill="none" stroke="#fff" stroke-width="3" opacity=".7"/>
+  <ellipse cx="90" cy="212" rx="40" ry="10" fill="none" stroke="#fff" stroke-width="2"><animate attributeName="rx" values="20;60;20" dur="4s" repeatCount="indefinite"/><animate attributeName="opacity" values="1;0;1" dur="4s" repeatCount="indefinite"/></ellipse>
+  <ellipse cx="340" cy="170" rx="30" ry="8" fill="none" stroke="#fff" stroke-width="2"><animate attributeName="rx" values="10;50;10" dur="5s" repeatCount="indefinite"/><animate attributeName="opacity" values="1;0;1" dur="5s" repeatCount="indefinite"/></ellipse>
+  <ellipse cx="85" cy="200" rx="52" ry="15" fill="#A8C5A0"/><ellipse cx="335" cy="205" rx="48" ry="13" fill="#C7DFC2"/>
+  <ellipse cx="210" cy="205" rx="72" ry="18" fill="#A8C5A0" stroke="#456B55" stroke-width="2"/>
+  <use class="sway" href="#lotus" x="48" y="125" width="80" height="70"/>
+  <use class="sway" href="#lotus" x="298" y="130" width="76" height="66" style="animation-delay:-2s"/>
+  <use class="bob" href="#lilo" x="145" y="105" width="130" height="108"/>
+  <text x="330" y="60" font-size="22" class="sp">✨</text><text x="60" y="70" font-size="18" class="sp" style="animation-delay:-1s">✨</text><text x="370" y="110" font-size="24">🦋</text>
+ </svg>
+ <div><button class="btn pink" id="startBtn" style="font-size:1.15rem">🌸 MULAI PETUALANGAN</button></div>
+ <div class="card nameCard" id="nameCard">
+  <h3 style="margin-top:0">Siapa nama petualang hari ini?</h3>
+  <input type="text" id="nameIn" maxlength="24" placeholder="Masukkan namamu di sini..." autocomplete="off">
+  <button class="btn" id="goBtn">MULAI BELAJAR</button>
+  <div id="greet"></div>
+ </div>
+</section>
+
+<!-- ===== 2. MENU UTAMA ===== -->
+<section class="page" id="p-menu">
+ <div class="card">
+  <div class="say"><svg class="lilo bob"><use href="#lilo"/></svg><div class="bubble">Selamat datang di Lotus Learning Pond! Ada banyak hal menarik yang akan kita pelajari hari ini.</div></div>
+  <b>Progres belajar <span class="nm"></span>: <span id="mpct">0%</span></b>
+  <div class="pb" style="margin:6px 0"><i id="mbar" style="width:0%"></i></div>
+  <small id="mtxt"></small>
+ </div>
+ <div class="menu">
+  <button class="mc" onclick="go('goals')"><div class="ic">🎯</div><b>Tujuan Pembelajaran</b>Apa yang akan kamu capai?<small id="s-goals"></small></button>
+  <button class="mc" onclick="go('materi')"><div class="ic">📖</div><b>Jelajahi Materi</b>5 submateri bertahap bersama Lilo<small id="s-materi"></small></button>
+  <button class="mc" onclick="go('quiz')"><div class="ic">🎮</div><b>Latihan Soal</b>Lotus Challenge: 15 soal seru<small id="s-quiz"></small></button>
+  <button class="mc" onclick="go('reflect')"><div class="ic">💭</div><b>Refleksi</b>A Moment to Reflect<small id="s-reflect"></small></button>
+ </div>
+</section>
+
+<!-- ===== 3. TUJUAN PEMBELAJARAN ===== -->
+<section class="page" id="p-goals">
+ <div class="card"><h2>🎯 Tujuan Pembelajaran</h2><p class="sub">Setelah mempelajari materi ini, kamu diharapkan mampu:</p>
+  <div class="goals">
+   <div class="goal"><i>1</i><div>Memahami pengertian dan karakteristik barisan serta deret.</div></div>
+   <div class="goal"><i>2</i><div>Mengidentifikasi pola bilangan dalam barisan aritmetika dan geometri.</div></div>
+   <div class="goal"><i>3</i><div>Menentukan suku ke-n pada barisan aritmetika dan geometri.</div></div>
+   <div class="goal"><i>4</i><div>Menghitung jumlah n suku pertama dari deret aritmetika dan geometri.</div></div>
+   <div class="goal"><i>5</i><div>Menyelesaikan permasalahan kontekstual yang berkaitan dengan barisan dan deret.</div></div>
+  </div>
+  <div class="say" style="margin-top:18px"><svg class="lilo bob"><use href="#lilo"/></svg><div class="bubble">Jangan khawatir jika matematika terlihat sulit. Kita akan mempelajarinya selangkah demi selangkah!</div></div>
+  <div class="row"><button class="btn ghost" onclick="go('menu')">🏠 Kembali ke Menu</button><button class="btn" onclick="go('materi')">Jelajahi Materi ➜</button></div>
+ </div>
+</section>
+
+<!-- ===== 4. MATERI ===== -->
+<section class="page" id="p-materi"><div id="matBody"></div></section>
+
+<!-- ===== 5. KUIS ===== -->
+<section class="page" id="p-quiz">
+ <div id="quizBox"></div>
+ <div id="resBox" style="display:none"></div>
+</section>
+
+<!-- ===== 6. REFLEKSI ===== -->
+<section class="page" id="p-reflect">
+ <div class="card">
+  <h2>💭 A MOMENT TO REFLECT</h2>
+  <div class="say"><svg class="lilo bob"><use href="#lilo"/></svg><div class="bubble">Yuk, <span class="nm"></span>, kita lihat kembali perjalanan belajarmu. Jawab dengan jujur ya, tidak ada jawaban yang salah!</div></div>
+  <div id="rqBox"></div>
+  <div class="row"><button class="btn ghost" onclick="go('menu')">🏠 Kembali ke Menu</button><button class="btn pink" onclick="saveRef()">💾 Simpan Refleksi</button></div>
+  <div id="refDone"></div>
+ </div>
+</section>
+
+</main>
+
+<!-- ===== KONTROL AUDIO (hujan lembut dibuat langsung oleh browser, tanpa file/internet) ===== -->
+<div class="dock" id="dock">
+ <button id="aPlay" title="Putar / jeda suara hujan" aria-label="Play/Pause">▶</button>
+ <button id="aMute" title="Mute / Unmute" aria-label="Mute">🔊</button>
+ <input type="range" id="aVol" min="0" max="100" value="50" aria-label="Volume" title="Volume">
+ <span id="aTxt">🌧️ Hujan</span>
+</div>
+
+<div id="printArea"></div>
+
+<script>
+/* =====================================================
+   LOTUS LEARNING POND – JavaScript
+   Bagian: 1) Util  2) Data materi  3) Data soal  4) Audio
+           5) Navigasi  6) Materi  7) Kuis  8) Refleksi
+   ===================================================== */
+
+/* ---------- 1. UTIL & PENYIMPANAN ---------- */
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const KEY='lotus_learning_pond_v1';
+// S = seluruh data sesi (nama, progres, skor, refleksi)
+const S={name:'',vis:{goals:0,m:[0,0,0,0,0],quiz:0,ref:0},best:null,last:null,ref:null};
+function load(){try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&typeof d==='object')Object.assign(S,d)}catch(e){}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}} // aman jika localStorage diblokir
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+/* Format matematika: [a|b] = pecahan, ^{x} = pangkat, _{x} = subskrip */
+function fmt(s){let p;do{p=s;s=s.replace(/\[([^\[\]|]+)\|([^\[\]]+)\]/g,'<span class="frac"><span>$1</span><span>$2</span></span>')}while(p!==s);
+ return s.replace(/\^\{([^}]+)\}/g,'<sup>$1</sup>').replace(/_\{([^}]+)\}/g,'<sub>$1</sub>')}
+let tt;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('show'),2800)}
+function progress(){const v=S.vis;return Math.round((v.goals+v.m.reduce((a,b)=>a+b,0)+v.quiz+v.ref)/8*100)}
+function updProg(){const p=progress()+'%';$('#hp i').style.width=p;$$('.nm').forEach(e=>e.textContent=S.name)}
+
+/* ---------- latar animasi ---------- */
+(function(){const bg=$('#bg');let h='';
+ for(let i=0;i<34;i++)h+=`<i class="drop" style="left:${Math.random()*100}%;animation-duration:${1.6+Math.random()*1.8}s;animation-delay:${-Math.random()*3}s"></i>`;
+ for(let i=0;i<6;i++)h+=`<i class="rip" style="left:${Math.random()*90}%;bottom:${2+Math.random()*10}vh;animation-delay:${-Math.random()*4}s"></i>`;
+ for(let i=0;i<9;i++){const s=6+Math.random()*14;h+=`<i class="bub" style="left:${Math.random()*100}%;width:${s}px;height:${s}px;animation-duration:${12+Math.random()*12}s;animation-delay:${-Math.random()*15}s"></i>`}
+ h+='<span class="fly">🦋</span><span class="fly" style="animation-delay:-13s;font-size:18px">🦋</span>';
+ for(let i=0;i<7;i++)h+=`<span class="sp" style="left:${Math.random()*95}%;top:${Math.random()*70}%;animation-delay:${-Math.random()*3}s">✨</span>`;
+ bg.innerHTML=h})();
+
+/* ---------- 2. DATA MATERI (edit teks materi di sini) ---------- */
+const chips=(a,op)=>'<div class="chips">'+a.map((x,i)=>`<b>${x}</b>`+(i<a.length-1?`<em>${op}</em>`:'')).join('')+'</div>';
+const MAT=[
+{t:'Pengertian Barisan dan Deret',ico:'🌱',
+ intro:['<b>Barisan bilangan</b> adalah susunan bilangan yang diurutkan menurut pola tertentu. Contoh: 2, 4, 6, 8, 10, …',
+ '<b>Deret bilangan</b> adalah hasil penjumlahan suku-suku dari suatu barisan. Contoh: 2 + 4 + 6 + 8 + 10.',
+ '<b>Suku</b> adalah setiap bilangan dalam barisan. <b>Pola bilangan</b> adalah aturan yang menghubungkan satu suku dengan suku berikutnya.',
+ '<b>Perbedaan:</b> barisan hanya <i>mendaftar</i> bilangan (dipisah koma), sedangkan deret <i>menjumlahkan</i> bilangan (dihubungkan tanda +).'],
+ formula:['Barisan: U_{1}, U_{2}, U_{3}, …, U_{n}','Deret: S_{n} = U_{1} + U_{2} + … + U_{n}','U_{n} = S_{n} − S_{n−1}'],
+ keys:['U_{n} = suku ke-n','S_{n} = jumlah n suku pertama','n = urutan suku'],
+ ex:[{q:'Diketahui barisan 2, 4, 6, 8, 10, … Tentukan suku berikutnya!',s:['Pola bilangan bertambah 2 setiap suku.','Jadi, suku berikutnya adalah 10 + 2 = <b>12</b>.']},
+     {q:'Diketahui barisan 3, 6, 9, 12, … Tuliskan bentuk deret dari empat suku pertama!',s:['Deret merupakan penjumlahan suku-suku barisan.','Jadi, bentuk deretnya adalah: 3 + 6 + 9 + 12 = <b>30</b>.']}],
+ vis:chips([2,4,6,8,10],'+2')+'<p class="cap">Barisan: 2, 4, 6, 8, 10 &nbsp;→&nbsp; Deret: 2 + 4 + 6 + 8 + 10 = <b>30</b></p>'},
+{t:'Barisan dan Deret Aritmetika',ico:'🪷',
+ intro:['<b>Barisan aritmetika</b> adalah barisan yang selisih antara dua suku berurutan selalu tetap.',
+ 'Selisih tetap itu disebut <b>beda (b)</b>, yaitu b = U_{n} − U_{n−1}.',
+ '<b>Ciri-ciri:</b> beda antarsuku selalu sama. Jika b &gt; 0 barisan naik, jika b &lt; 0 barisan turun.',
+ '<b>Deret aritmetika</b> adalah penjumlahan suku-suku barisan aritmetika.'],
+ formula:['U_{n} = a + (n − 1)b','S_{n} = [n|2] (a + U_{n})','S_{n} = [n|2] (2a + (n − 1)b)'],
+ keys:['a = suku pertama','b = beda','n = banyak suku','U_{n} = suku ke-n','S_{n} = jumlah n suku pertama'],
+ ex:[{q:'Diketahui barisan aritmetika 5, 8, 11, 14, … Tentukan suku ke-10!',s:['a = 5','b = 8 − 5 = 3','n = 10','U_{10} = 5 + (10 − 1)3','U_{10} = 5 + 27','U_{10} = <b>32</b>']},
+     {q:'Diketahui deret aritmetika 2 + 5 + 8 + 11 + … Tentukan jumlah 10 suku pertama!',s:['a = 2','b = 3','n = 10','U_{10} = 2 + (10 − 1)3 = 29','S_{10} = [10|2] (2 + 29)','S_{10} = 5 × 31','S_{10} = <b>155</b>']}],
+ vis:chips([5,8,11,14],'+3')+'<p class="cap">Beda tetap = <b>3</b> → barisan aritmetika</p>'},
+{t:'Barisan dan Deret Geometri',ico:'🐸',
+ intro:['<b>Barisan geometri</b> adalah barisan yang perbandingan antara dua suku berurutan selalu tetap.',
+ 'Perbandingan tetap itu disebut <b>rasio (r)</b>, yaitu r = [U_{n}|U_{n−1}].',
+ '<b>Ciri-ciri:</b> setiap suku diperoleh dengan mengalikan suku sebelumnya dengan bilangan yang sama (r).',
+ '<b>Deret geometri</b> adalah penjumlahan suku-suku barisan geometri. Jika r = 1, maka S_{n} = n × a.'],
+ formula:['U_{n} = a × r^{n−1}','Untuk r ≠ 1:','S_{n} = [a(r^{n} − 1)|r − 1]','(untuk r &lt; 1 boleh juga: S_{n} = [a(1 − r^{n})|1 − r])'],
+ keys:['a = suku pertama','r = rasio','n = banyak suku','U_{n} = suku ke-n','S_{n} = jumlah n suku pertama'],
+ ex:[{q:'Diketahui barisan geometri 2, 6, 18, 54, … Tentukan suku ke-5!',s:['a = 2','r = [6|2] = 3','n = 5','U_{5} = 2 × 3^{5−1}','U_{5} = 2 × 81','U_{5} = <b>162</b>']},
+     {q:'Diketahui deret geometri 3 + 6 + 12 + 24 + … Tentukan jumlah 5 suku pertama!',s:['a = 3','r = 2','n = 5','S_{5} = [3(2^{5} − 1)|2 − 1]','S_{5} = 3 × 31','S_{5} = <b>93</b>']}],
+ vis:chips([2,6,18,54],'×3')+'<p class="cap">Rasio tetap = <b>3</b> → barisan geometri</p>'},
+{t:'Deret Geometri Tak Hingga',ico:'♾️',
+ intro:['<b>Deret geometri tak hingga</b> adalah deret geometri yang banyak sukunya tidak terbatas: a + ar + ar² + ar³ + …',
+ '<b>Berhingga vs tak hingga:</b> deret berhingga punya suku terakhir sehingga jumlahnya selalu dapat dihitung; deret tak hingga terus berlanjut tanpa akhir.',
+ 'Deret tak hingga <b>konvergen</b> (jumlahnya mendekati bilangan tertentu) jika −1 &lt; r &lt; 1. Jika r ≤ −1 atau r ≥ 1, deret <b>divergen</b> (tidak memiliki jumlah tertentu).'],
+ formula:['S_{∞} = [a|1 − r]','Syarat konvergen: −1 &lt; r &lt; 1'],
+ keys:['a = suku pertama','r = rasio','S_{∞} = jumlah tak hingga'],
+ ex:[{q:'Diketahui deret 8 + 4 + 2 + 1 + … Tentukan jumlah tak hingganya!',s:['a = 8','r = [4|8] = [1|2]','S_{∞} = [8|1 − [1|2]]','S_{∞} = [8|[1|2]]','S_{∞} = <b>16</b>']},
+     {q:'Diketahui deret geometri tak hingga dengan suku pertama 12 dan rasio [1|3]. Tentukan jumlah tak hingganya!',s:['a = 12','r = [1|3]','S_{∞} = [12|1 − [1|3]]','S_{∞} = [12|[2|3]]','S_{∞} = <b>18</b>']}],
+ vis:'<div class="bars">'+[8,4,2,1,0.5].map(v=>`<i style="width:${v/8*100}%">${v}</i>`).join('')+'</div><p class="cap">Setiap suku separuh dari sebelumnya, jumlahnya makin mendekati <b>16</b></p>'},
+{t:'Penerapan dalam Kehidupan Sehari-hari',ico:'🌍',
+ intro:['Barisan dan deret ada di sekitar kita, misalnya pada:',
+ '🎭 <b>Susunan kursi</b> di gedung pertunjukan (tiap baris bertambah beberapa kursi).<br>💰 <b>Tabungan</b> yang bertambah secara teratur.<br>🌿 <b>Pertumbuhan jumlah objek</b> dengan pola tertentu (membelah dua kali lipat).<br>🥞 <b>Penyusunan benda bertingkat</b>, seperti tumpukan kaleng atau gelas.<br>🔁 <b>Perhitungan pola berulang</b>, seperti pantulan bola.',
+ '<b>Tips:</b> jika pertambahannya tetap, gunakan barisan/deret <b>aritmetika</b>; jika berkelipatan tetap, gunakan <b>geometri</b>.'],
+ formula:['Aritmetika: U_{n} = a + (n − 1)b dan S_{n} = [n|2] (a + U_{n})','Geometri: U_{n} = a × r^{n−1}'],
+ keys:['Bertambah tetap → pakai b','Berkelipatan tetap → pakai r'],
+ ex:[{q:'Di sebuah gedung, baris pertama memiliki 10 kursi. Setiap baris berikutnya memiliki 2 kursi lebih banyak dari baris sebelumnya. Jika terdapat 8 baris, berapa jumlah seluruh kursi?',s:['a = 10','b = 2','n = 8','U_{8} = 10 + (8 − 1)2 = 24','S_{8} = [8|2] (10 + 24)','S_{8} = 4 × 34','S_{8} = <b>136 kursi</b>']},
+     {q:'Sebuah tanaman air membelah menjadi dua setiap periode tertentu. Jika awalnya terdapat 3 tanaman dan pola pertumbuhannya selalu dua kali lipat, berapa jumlah tanaman pada periode ke-5?',s:['a = 3','r = 2','n = 5','U_{5} = 3 × 2^{5−1}','U_{5} = 3 × 16','U_{5} = <b>48 tanaman</b>']}],
+ vis:'<div class="seat">'+[10,12,14,16].map(n=>'<div class="seat">'+'<s></s>'.repeat(n)+'</div>').join('').replace(/^<div class="seat">/,'')+'</div><p class="cap">Baris kursi: 10, 12, 14, 16, … (aritmetika)</p>'+chips([3,6,12,24,48],'×2')+'<p class="cap">Tanaman membelah: 3, 6, 12, 24, 48 (geometri)</p>'}
+];
+
+/* ---------- 3. DATA SOAL (l=tingkat, o=opsi, a=indeks jawaban benar 0-4, e=penjelasan) ---------- */
+const QD=[
+{l:'Mudah',q:'Manakah pernyataan yang benar tentang barisan dan deret?',o:['Barisan adalah penjumlahan suku-suku, deret adalah urutan bilangan','Deret adalah penjumlahan suku-suku suatu barisan','Barisan dan deret adalah dua istilah yang artinya sama','Deret selalu memiliki beda yang tetap','Barisan bilangan tidak memiliki pola'],a:1,e:'Barisan adalah urutan bilangan berpola, sedangkan deret adalah hasil penjumlahan suku-suku barisan tersebut.'},
+{l:'Mudah',q:'Suku berikutnya dari barisan 7, 11, 15, 19, … adalah …',o:['21','22','23','24','25'],a:2,e:'Pola bertambah 4, sehingga suku berikutnya 19 + 4 = 23.'},
+{l:'Mudah',q:'Manakah yang merupakan barisan aritmetika?',o:['2, 4, 8, 16, …','1, 4, 9, 16, …','3, 7, 11, 15, …','1, 1, 2, 3, 5, …','2, 3, 5, 8, …'],a:2,e:'Barisan 3, 7, 11, 15 memiliki beda tetap 4. Barisan lainnya tidak memiliki beda tetap.'},
+{l:'Mudah',q:'Pada barisan aritmetika 7, 10, 13, …, suku ke-8 adalah …',o:['24','26','28','31','34'],a:2,e:'a = 7, b = 3. U_{8} = 7 + (8 − 1)3 = 7 + 21 = 28.'},
+{l:'Sedang',q:'Pada barisan aritmetika diketahui U_{3} = 11 dan U_{7} = 23. Suku ke-12 adalah …',o:['35','36','38','41','44'],a:2,e:'b = (23 − 11) ÷ 4 = 3. a = 11 − 2(3) = 5. U_{12} = 5 + 11(3) = 38.'},
+{l:'Sedang',q:'Jumlah 20 suku pertama deret 3 + 7 + 11 + … adalah …',o:['780','800','820','840','1.640'],a:2,e:'a = 3, b = 4. U_{20} = 3 + 19(4) = 79. S_{20} = [20|2](3 + 79) = 10 × 82 = 820.'},
+{l:'Sedang',q:'Rasio dari barisan geometri 81, 27, 9, 3, … adalah …',o:['3','[1|3]','−[1|3]','27','[1|9]'],a:1,e:'r = [27|81] = [1|3]. Setiap suku dikalikan [1|3] untuk mendapat suku berikutnya.'},
+{l:'Sedang',q:'Pada barisan geometri 4, 8, 16, …, suku ke-7 adalah …',o:['128','192','256','448','512'],a:2,e:'a = 4, r = 2. U_{7} = 4 × 2^{6} = 4 × 64 = 256.'},
+{l:'Sedang',q:'Jumlah 6 suku pertama deret 1 + 3 + 9 + 27 + … adalah …',o:['243','364','365','728','729'],a:1,e:'a = 1, r = 3. S_{6} = [1(3^{6} − 1)|3 − 1] = [728|2] = 364.'},
+{l:'Sedang',q:'Deret geometri tak hingga manakah yang konvergen?',o:['2 + 4 + 8 + 16 + …','1 + 1 + 1 + 1 + …','9 + 3 + 1 + … ','1 − 2 + 4 − 8 + …','5 + 15 + 45 + …'],a:2,e:'Deret konvergen jika −1 &lt; r &lt; 1. Deret 9 + 3 + 1 + … memiliki r = [1|3], sedangkan yang lain |r| ≥ 1.'},
+{l:'Menantang',q:'Jumlah tak hingga dari deret 20 + 4 + [4|5] + … adalah …',o:['24','25','26','30','100'],a:1,e:'a = 20, r = [4|20] = [1|5]. S_{∞} = [20|1 − [1|5]] = [20|[4|5]] = 25.'},
+{l:'Menantang',q:'Rina menabung Rp10.000 pada hari pertama. Hari-hari berikutnya tabungannya selalu bertambah Rp2.000 dari hari sebelumnya. Total tabungan Rina selama 10 hari adalah …',o:['Rp180.000','Rp190.000','Rp200.000','Rp280.000','Rp380.000'],a:1,e:'a = 10.000, b = 2.000. U_{10} = 10.000 + 9(2.000) = 28.000. S_{10} = [10|2](10.000 + 28.000) = 5 × 38.000 = 190.000.'},
+{l:'Menantang',q:'Awalnya ada 5 tanaman air. Setiap periode jumlahnya menjadi dua kali lipat. Banyak tanaman pada periode ke-6 adalah …',o:['80','150','160','320','640'],a:2,e:'a = 5, r = 2. U_{6} = 5 × 2^{5} = 5 × 32 = 160.'},
+{l:'Menantang',q:'Sebuah bola dijatuhkan dari ketinggian 10 m dan memantul setinggi [3|5] kali tinggi sebelumnya, terus-menerus sampai berhenti. Panjang lintasan bola seluruhnya adalah …',o:['25 m','30 m','35 m','40 m','50 m'],a:3,e:'Pantulan pertama naik 6 m. Naik-turun: 2 × [6|1 − [3|5]] = 2 × 15 = 30 m. Ditambah jatuhan awal 10 m, total = 40 m.'},
+{l:'Menantang',q:'Jumlah n suku pertama suatu deret adalah S_{n} = 2n^{2} + 3n. Suku ke-5 deret tersebut adalah …',o:['17','19','21','23','65'],a:2,e:'U_{5} = S_{5} − S_{4} = (50 + 15) − (32 + 12) = 65 − 44 = 21.'}
+];
+
+/* ---------- 4. AUDIO (WebAudio: hujan lembut sintetis, tanpa file & tanpa internet) ---------- */
+let ctx=null,master=null,rainG=null,noise=null,dropT=null,vol=.5,muted=false,rainOn=false;
+function ac(){
+ try{
+  if(!ctx){const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;ctx=new C();master=ctx.createGain();master.connect(ctx.destination);applyVol()}
+  if(ctx.state==='suspended')ctx.resume().catch(()=>{});
+  return ctx;
+ }catch(e){ctx=null;return null}
+}
+function applyVol(){if(master)master.gain.value=muted?0:vol}
+function tone(f,t0,d,type,g){ // satu nada pendek untuk sound effect
+ const c=ac();if(!c||muted)return;
+ const o=c.createOscillator(),e=c.createGain(),t=c.currentTime+t0;
+ o.type=type||'sine';o.frequency.value=f;
+ e.gain.setValueAtTime(.0001,t);e.gain.linearRampToValueAtTime(g||.15,t+.02);e.gain.exponentialRampToValueAtTime(.0001,t+d);
+ o.connect(e);e.connect(master);o.start(t);o.stop(t+d+.05);
+}
+function sfx(k){
+ try{
+  if(k==='click')tone(660,0,.08,'triangle',.1);
+  if(k==='ok'){tone(523,0,.15,'sine',.18);tone(659,.12,.15,'sine',.18);tone(784,.24,.3,'sine',.18)}
+  if(k==='no'){tone(330,0,.2,'triangle',.15);tone(247,.18,.3,'triangle',.15)}
+  if(k==='done'){[523,659,784,1047].forEach((f,i)=>tone(f,i*.15,.35,'sine',.18))}
+ }catch(e){}
+}
+function startRain(){
+ const c=ac();
+ if(!c){toast('Maaf, audio tidak didukung di browser ini. Belajar tetap bisa berjalan 🙏');return false}
+ try{
+  if(!noise){
+   const len=c.sampleRate*3,buf=c.createBuffer(1,len,c.sampleRate),d=buf.getChannelData(0);
+   for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*.6;
+   noise=c.createBufferSource();noise.buffer=buf;noise.loop=true;
+   const hp=c.createBiquadFilter();hp.type='highpass';hp.frequency.value=700;
+   const lp=c.createBiquadFilter();lp.type='lowpass';lp.frequency.value=5000;
+   rainG=c.createGain();rainG.gain.value=0;
+   noise.connect(hp);hp.connect(lp);lp.connect(rainG);rainG.connect(master);noise.start();
+  }
+  rainG.gain.setTargetAtTime(.22,c.currentTime,.5);
+  clearInterval(dropT);
+  dropT=setInterval(()=>{if(Math.random()<.6&&!muted)tone(900+Math.random()*1500,0,.12,'sine',.025+Math.random()*.03)},170);
+  return true;
+ }catch(e){toast('Audio belum dapat diputar. Coba klik tombol ▶ lagi.');return false}
+}
+function stopRain(){clearInterval(dropT);if(ctx&&rainG)rainG.gain.setTargetAtTime(0,ctx.currentTime,.3)}
+function updDock(){$('#aPlay').textContent=rainOn?'⏸':'▶';$('#aMute').textContent=muted?'🔇':'🔊';$('#aTxt').textContent=rainOn?(muted?'🔇 Mute':'🌧️ Hujan'):'🌧️ Aktifkan'}
+$('#aPlay').onclick=()=>{ if(rainOn){rainOn=false;stopRain()}else{rainOn=startRain()} updDock()};
+$('#aMute').onclick=()=>{ac();muted=!muted;applyVol();updDock()};
+$('#aVol').oninput=e=>{vol=e.target.value/100;if(muted&&vol>0)muted=false;applyVol();updDock()};
+updDock();
+
+/* ---------- 5. NAVIGASI ---------- */
+const TITLES={menu:'Menu Utama',goals:'Tujuan Pembelajaran',materi:'Jelajahi Materi',quiz:'Latihan Soal',reflect:'Refleksi'};
+let cur='welcome',mi=0;
+function go(id){
+ if(id!=='welcome'&&!S.name){toast('Isi namamu dulu ya, petualang! 🐸');id='welcome'}
+ sfx('click');
+ $$('.page').forEach(p=>p.classList.toggle('active',p.id==='p-'+id));
+ cur=id;$('#top').style.display=id==='welcome'?'none':'flex';
+ $('#pgTitle').textContent='📍 '+(TITLES[id]||'');
+ if(id==='goals'){S.vis.goals=1;save()}
+ if(id==='materi')renderMateri();
+ if(id==='quiz')startQuiz();
+ if(id==='reflect')renderReflect();
+ if(id==='menu')renderMenu();
+ updProg();window.scrollTo({top:0,behavior:'smooth'});
+}
+function renderMenu(){
+ const p=progress(),mc=S.vis.m.reduce((a,b)=>a+b,0);
+ $('#mpct').textContent=p+'%';$('#mbar').style.width=p+'%';
+ $('#mtxt').textContent=({0:'Ayo mulai petualanganmu!'})[p]||(p===100?'Luar biasa! Semua langkah selesai 🎉':'Terus semangat, kamu sudah melangkah jauh!');
+ $('#s-goals').textContent=S.vis.goals?'✓ Sudah dibaca':'';
+ $('#s-materi').textContent=mc?`✓ ${mc}/5 submateri`:'';
+ $('#s-quiz').textContent=S.best!=null?`⭐ Skor terbaik: ${S.best}/150`:'';
+ $('#s-reflect').textContent=S.vis.ref?'✓ Tersimpan':'';
+}
+/* ----- Welcome ----- */
+$('#startBtn').onclick=()=>{sfx('click');$('#nameCard').classList.add('show');$('#nameIn').value=S.name||'';$('#nameIn').focus();$('#nameCard').scrollIntoView({behavior:'smooth',block:'center'})};
+function submitName(){
+ const v=$('#nameIn').value.trim().replace(/\s+/g,' ');
+ if(!v){toast('Hai! Lilo belum tahu namamu. Tulis namamu dulu ya 😊');$('#nameIn').focus();return}
+ if(v!==S.name&&S.name){/* nama baru: progres lama tetap, hanya ganti nama */}
+ S.name=v;save();updProg();sfx('ok');$('#goBtn').disabled=true;
+ $('#greet').innerHTML=`<div class="say" style="margin-top:12px"><svg class="lilo jump"><use href="#lilo"/></svg><div class="bubble">Halo, ${esc(v)}! Aku Lilo. Yuk, kita belajar Matematika bersama!</div></div>`;
+ setTimeout(()=>{$('#goBtn').disabled=false;$('#greet').innerHTML='';go('menu')},2300);
+}
+$('#goBtn').onclick=submitName;
+$('#nameIn').addEventListener('keydown',e=>{if(e.key==='Enter')submitName()});
+
+/* ---------- 6. MATERI ---------- */
+function renderMateri(){
+ const m=MAT[mi];S.vis.m[mi]=1;save();updProg();
+ const dots=MAT.map((_,i)=>`<button class="${i===mi?'on':S.vis.m[i]?'v':''}" onclick="mgo(${i})" aria-label="Submateri ${i+1}">${i+1}</button>`).join('');
+ const ex=m.ex.map((e,i)=>`<div class="ex"><b>Contoh Soal ${i+1}</b><p style="margin-top:6px">${fmt(e.q)}</p><details><summary>👀 Lihat pembahasan</summary>${e.s.map(x=>`<p>${fmt(x)}</p>`).join('')}</details></div>`).join('');
+ $('#matBody').innerHTML=`
+ <div class="steps">${dots}</div>
+ <div class="card">
+  <div class="mh"><span class="ic">${m.ico}</span><div><small>Submateri ${mi+1} dari ${MAT.length}</small><h2>${m.t}</h2></div></div>
+  <div class="say"><svg class="lilo bob"><use href="#lilo"/></svg><div class="bubble">${['Kita mulai dari dasarnya dulu ya!','Pola yang bertambah tetap itu seru!','Sekarang polanya berkelipatan, kayak melompat antar daun teratai!','Ada yang jumlahnya tak hingga tapi tetap terbatas. Ajaib!','Matematika ternyata ada di sekitar kita!'][mi]}</div></div>
+  <h3>📘 Penjelasan Konsep</h3>${m.intro.map(p=>`<p style="margin:6px 0">${fmt(p)}</p>`).join('')}
+  <h3>🔑 Rumus Utama</h3><div class="formula">${m.formula.map(f=>`<p>${fmt(f)}</p>`).join('')}</div>
+  <h3>📝 Keterangan</h3><div class="keys">${m.keys.map(k=>`<span>${fmt(k)}</span>`).join('')}</div>
+  <h3>🎨 Ilustrasi</h3><div class="ex">${m.vis}</div>
+  <h3>✍️ Contoh Soal</h3>${ex}
+  <div class="row">
+   <button class="btn ghost" onclick="mgo(${mi-1})" ${mi===0?'disabled':''}>⬅ Materi Sebelumnya</button>
+   <button class="btn ghost" onclick="go('menu')">🏠 Menu</button>
+   ${mi<MAT.length-1?`<button class="btn" onclick="mgo(${mi+1})">Materi Selanjutnya ➡</button>`:`<button class="btn pink" onclick="go('quiz')">Latihan Soal 🎮</button>`}
+  </div>
+ </div>`;
+}
+function mgo(i){if(i<0||i>=MAT.length)return;sfx('click');mi=i;renderMateri();updProg();window.scrollTo({top:0,behavior:'smooth'})}
+
+/* ---------- 7. KUIS ---------- */
+let Qs=[],qi=0,score=0,right=0,answered=false;
+function startQuiz(){
+ // acak urutan pilihan jawaban setiap kali kuis dimulai
+ Qs=QD.map(q=>{const idx=shuffle([0,1,2,3,4]);return{l:q.l,q:q.q,e:q.e,opts:idx.map(i=>q.o[i]),ans:idx.indexOf(q.a)}});
+ qi=0;score=0;right=0;answered=false;
+ $('#quizBox').style.display='';$('#resBox').style.display='none';showQ();
+}
+function showQ(){
+ const q=Qs[qi];answered=false;
+ $('#quizBox').innerHTML=`<div class="card">
+  <h2>🏆 LOTUS CHALLENGE: TEST YOUR KNOWLEDGE!</h2>
+  <div class="qh"><span>Soal ${qi+1} dari ${Qs.length} <span class="lv">${q.l}</span></span><span>⭐ Skor: ${score}</span></div>
+  <div class="pb"><i style="width:${qi/Qs.length*100}%"></i></div>
+  <div class="say" style="margin-top:14px"><svg class="lilo" id="qLilo"><use href="#lilo"/></svg><div class="qq" style="margin:0">${fmt(q.q)}</div></div>
+  <div class="opts">${q.opts.map((o,i)=>`<button class="opt" onclick="pick(${i})"><span class="L">${'ABCDE'[i]}</span><span class="math">${fmt(o)}</span></button>`).join('')}</div>
+  <div id="fb"></div>
+  <div class="row"><button class="btn ghost sm" onclick="go('menu')">🏠 Menu</button><button class="btn" id="nxt" style="display:none" onclick="nextQ()">${qi===Qs.length-1?'Lihat Hasil 🎉':'Soal Berikutnya ➡'}</button></div>
+ </div>`;
+}
+function pick(i){
+ if(answered)return; answered=true; // satu soal hanya bisa dijawab sekali
+ const q=Qs[qi],ok=i===q.ans,B=$$('.opt');
+ B.forEach((b,k)=>{b.disabled=true;if(k===q.ans)b.classList.add('ok');else if(k===i)b.classList.add('no')});
+ const L=$('#qLilo'),nm=esc(S.name);
+ if(ok){
+  score+=10;right++;sfx('ok');confetti();reward();L.classList.add('jump');
+  $('#fb').innerHTML=`<div class="say"><svg class="lilo jump"><use href="#lilo"/></svg><div class="bubble">🎉 Benar, ${nm}! Hebat sekali, +10 poin!<br><small class="math">${fmt(q.e)}</small></div></div>`;
+ }else{
+  sfx('no');
+  $('#fb').innerHTML=`<div class="say"><svg class="lilo"><use href="#lilo"/></svg><div class="bubble">Belum tepat, ${nm}, tapi tidak apa-apa! Salah itu bagian dari belajar 💪<br><b>Jawaban benar: ${'ABCDE'[q.ans]}. <span class="math">${fmt(q.opts[q.ans])}</span></b><br><small class="math">${fmt(q.e)}</small></div></div>`;
+ }
+ $('.pb i').style.width=((qi+1)/Qs.length*100)+'%';
+ $('.qh span:last-child').textContent='⭐ Skor: '+score;
+ $('#nxt').style.display='';$('#nxt').scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+function nextQ(){sfx('click');if(qi<Qs.length-1){qi++;showQ();window.scrollTo({top:0,behavior:'smooth'})}else showResult()}
+function confetti(){const c=['#F3B9C8','#A8C5A0','#B9D9D5','#f7d774','#456B55','#fff'];
+ for(let i=0;i<34;i++){const d=document.createElement('i');d.className='cf';d.style.cssText=`left:${Math.random()*100}vw;background:${c[i%6]};animation-duration:${1.3+Math.random()}s;animation-delay:${Math.random()*.3}s`;document.body.appendChild(d);setTimeout(()=>d.remove(),2900)}}
+function reward(){const r=document.createElement('div');r.className='rw';r.innerHTML='<svg width="70" height="56"><use href="#lotus"/></svg>';document.body.appendChild(r);setTimeout(()=>r.remove(),1700)}
+/* Kategori hasil: tanpa celah untuk semua skor kelipatan 10 (0–150) */
+function category(s){
+ if(s>=130)return{t:'🪷 Lotus Master! Kamu hebat!',m:'Luar biasa! Kamu sudah menguasai barisan dan deret. Lilo bangga sekali!'};
+ if(s>=100)return{t:'🌟 Great Explorer! Terus pertahankan!',m:'Hasil yang bagus! Sedikit latihan lagi dan kamu akan jadi Lotus Master.'};
+ if(s>=70)return{t:'🌱 Growing Learner! Kamu semakin berkembang!',m:'Kamu sudah di jalur yang benar. Baca ulang materi yang belum paham, lalu coba lagi ya!'};
+ return{t:'💪 Keep Practicing! Jangan menyerah!',m:'Jangan sedih, setiap petualang pasti pernah tersandung. Yuk, pelajari materinya lagi bersama Lilo!'};
+}
+function showResult(){
+ S.last=score;S.best=Math.max(S.best||0,score);S.vis.quiz=1;save();updProg();sfx('done');
+ if(score>=100)confetti();
+ const c=category(score);
+ $('#quizBox').style.display='none';const R=$('#resBox');R.style.display='';
+ R.innerHTML=`<div class="card" style="text-align:center">
+  <h2>🏆 Hasil Lotus Challenge</h2>
+  <svg class="lilo bob" style="width:110px;height:92px"><use href="#lilo"/></svg>
+  <div class="big">${c.t}</div>
+  <p class="sub" style="margin-top:6px">Petualang: <b>${esc(S.name)}</b></p>
+  <div class="stats">
+   <div class="stat"><b>${right}</b>Jawaban benar ✅</div>
+   <div class="stat"><b>${Qs.length-right}</b>Jawaban salah ❌</div>
+   <div class="stat"><b>${score}</b>Total skor (maks. 150) ⭐</div>
+  </div>
+  <div class="say" style="justify-content:center"><div class="bubble">${esc(S.name)}, ${c.m}</div></div>
+  <div class="row" style="justify-content:center"><button class="btn pink" onclick="startQuiz()">🔄 Ulangi Kuis</button><button class="btn" onclick="go('menu')">🏠 Kembali ke Menu</button></div>
+ </div>`;
+ window.scrollTo({top:0,behavior:'smooth'});
+}
+
+/* ---------- 8. REFLEKSI ---------- */
+const SUBS=MAT.map((m,i)=>`${i+1}. ${m.t}`);
+const RQ=[
+ {k:'q1',t:'1. Apakah kamu sudah memahami materi barisan dan deret?',type:'scale',lo:'Belum paham',hi:'Sangat paham'},
+ {k:'q2',t:'2. Materi apa yang paling mudah kamu pahami?',type:'radio',opts:SUBS},
+ {k:'q3',t:'3. Materi apa yang masih membuatmu bingung?',type:'radio',opts:SUBS.concat(['Tidak ada, semuanya sudah jelas']),text:'Ceritakan bagian yang membuatmu bingung (opsional)...'},
+ {k:'q4',t:'4. Apakah latihan soal membantumu memahami materi?',type:'scale',lo:'Tidak membantu',hi:'Sangat membantu'},
+ {k:'q5',t:'5. Bagaimana perasaanmu setelah menyelesaikan petualangan belajar ini?',type:'radio',opts:['😊 Senang','🤩 Bangga','😌 Tenang','😅 Lelah tapi puas','🤔 Masih penasaran'],text:'Tulis pesan untuk dirimu sendiri (opsional)...'}
+];
+function renderReflect(){
+ $('#rqBox').innerHTML=RQ.map(q=>{
+  let h=`<div class="rq"><b>${q.t}</b>`;
+  if(q.type==='scale')h+=`<div class="sc">${[1,2,3,4,5].map(n=>`<label><input type="radio" name="${q.k}" value="${n}"><span>${n}</span></label>`).join('')}</div><div class="lh"><span>1 = ${q.lo}</span><span>5 = ${q.hi}</span></div>`;
+  else h+=`<div class="rd">${q.opts.map(o=>`<label><input type="radio" name="${q.k}" value="${esc(o)}"><span>${esc(o)}</span></label>`).join('')}</div>`;
+  if(q.text)h+=`<textarea id="t_${q.k}" placeholder="${q.text}"></textarea>`;
+  return h+'</div>';
+ }).join('');
+ $('#refDone').innerHTML='';
+ if(S.ref){ // isi kembali jawaban tersimpan
+  RQ.forEach(q=>{$$(`input[name=${q.k}]`).forEach(i=>{if(i.value===esc(S.ref.a[q.k]||''))i.checked=true});if(q.text&&$('#t_'+q.k))$('#t_'+q.k).value=S.ref.a['t_'+q.k]||''});
+  showRefDone();
+ }
+}
+function saveRef(){
+ const a={};
+ for(const q of RQ){const c=$(`input[name=${q.k}]:checked`);if(!c){toast('Lengkapi dulu pertanyaan nomor '+q.t[0]+' ya 😊');return}a[q.k]=c.value.replace(/&amp;/g,'&');if(q.text)a['t_'+q.k]=$('#t_'+q.k).value.trim()}
+ S.ref={d:new Date().toLocaleString('id-ID'),a};S.vis.ref=1;save();updProg();sfx('done');confetti();showRefDone();
+}
+function showRefDone(){
+ $('#refDone').innerHTML=`<div class="say" style="margin-top:16px"><svg class="lilo jump"><use href="#lilo"/></svg><div class="bubble">Terima kasih sudah belajar bersama Lilo! Setiap langkah kecil adalah bagian dari proses menjadi lebih hebat.</div></div>
+ <div class="row" style="justify-content:center"><button class="btn" onclick="dlRef()">⬇ Unduh Refleksi</button><button class="btn ghost" onclick="printRef()">🖨 Cetak Refleksi</button></div>`;
+}
+function refText(){
+ const r=S.ref;if(!r)return'';
+ let t=`REFLEKSI – LOTUS LEARNING POND\nNama: ${S.name}\nTanggal: ${r.d}\nSkor kuis terbaik: ${S.best!=null?S.best+'/150':'-'}\n\n`;
+ RQ.forEach(q=>{t+=`${q.t}\nJawaban: ${r.a[q.k]}\n`;if(q.text)t+=`Catatan: ${r.a['t_'+q.k]||'-'}\n`;t+='\n'});
+ return t;
+}
+function dlRef(){
+ try{const b=new Blob([refText()],{type:'text/plain;charset=utf-8'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='Refleksi_'+S.name.replace(/\s+/g,'_')+'.txt';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1000);toast('Refleksi berhasil diunduh 📥')}
+ catch(e){toast('Gagal mengunduh. Coba gunakan tombol Cetak.')}
+}
+function printRef(){$('#printArea').innerHTML='<h2>Refleksi – Lotus Learning Pond</h2><pre style="white-space:pre-wrap;font-family:inherit;font-size:14px">'+esc(refText())+'</pre>';window.print()}
+
+/* ---------- RESET ---------- */
+function resetAll(){
+ if(!confirm('Reset permainan? Nama, progres, skor, dan refleksi akan dihapus.'))return;
+ try{localStorage.removeItem(KEY)}catch(e){}
+ Object.assign(S,{name:'',vis:{goals:0,m:[0,0,0,0,0],quiz:0,ref:0},best:null,last:null,ref:null});
+ mi=0;$('#nameIn').value='';$('#nameCard').classList.remove('show');updProg();go('welcome');toast('Permainan sudah direset 🌱');
+}
+
+/* ---------- MULAI ---------- */
+load();updProg();
+if(S.name)$('#nameIn').value=S.name; // nama tersimpan akan terisi otomatis
+</script>
+</body>
+</html>
